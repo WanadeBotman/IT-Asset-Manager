@@ -1,0 +1,190 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>IT Asset Manager</title>
+  <link rel="stylesheet" href="styles.css"/>
+</head>
+<body>
+
+  <div class="layout">
+
+    <!-- SIDEBAR -->
+    <aside class="sidebar">
+      <div class="sidebar-header">
+        <h2>AssetFlow</h2>
+      </div>
+      <nav>
+        <ul>
+          <li><a href="#dashboard" class="nav-link active">Dashboard</a></li>
+          <li><a href="#devices" class="nav-link">Devices</a></li>
+          <li><a href="#employees" class="nav-link">Employees</a></li>
+          <li><a href="#assignments" class="nav-link">Assignments</a></li>
+          <li><a href="#add-device" class="nav-link">+ New Device</a></li>
+          <li><a href="#add-employee" class="nav-link">+ New Employee</a></li>
+        </ul>
+      </nav>
+    </aside>
+    <div class="sidebar-overlay"></div>
+
+    <!-- MAIN CONTENT -->
+    <main class="main-content">
+
+      <header class="topbar">
+        <button id="hamburger" class="hamburger">☰</button>
+        <h1>IT Asset & Device Management</h1>
+        <div class="topbar-right">
+          <div id="notification-area">
+            <span id="bell" class="notification-bell">🔔 <span id="notification-count">0</span></span>
+            <div id="notification-panel" class="notification-panel hidden"></div>
+          </div>
+        </div>
+      </header>
+
+      <!-- DASHBOARD -->
+      <section id="dashboard" class="page active">
+        <h2>Dashboard</h2>
+        <div class="stats-grid">
+          <div class="stat-card">
+            <h3>Total Devices</h3>
+            <p id="stat-total">0</p>
+          </div>
+          <div class="stat-card warning">
+            <h3>Expiring Soon</h3>
+            <p id="stat-expiring">0</p>
+          </div>
+          <div class="stat-card danger">
+            <h3>Expired</h3>
+            <p id="stat-expired">0</p>
+          </div>
+          <div class="stat-card">
+            <h3>Assigned</h3>
+            <p id="stat-assigned">0</p>
+          </div>
+        </div>
+
+        <h3 style="margin-top:2rem">Warranty Expiry Alerts</h3>
+        <div id="alert-list"></div>
+      </section>
+
+      <!-- DEVICES -->
+      <section id="devices" class="page">
+        <div class="page-header">
+          <h2>Devices</h2>
+          <input type="text" id="device-search" placeholder="Search devices..." class="search-input"/>
+        </div>
+        <div id="device-container" class="card-grid"></div>
+      </section>
+
+      <!-- EMPLOYEES -->
+      <section id="employees" class="page">
+        <div class="page-header">
+          <h2>Employees</h2>
+          <input type="text" id="employee-search" placeholder="Search employees..." class="search-input"/>
+        </div>
+        <div id="employee-container" class="card-grid"></div>
+      </section>
+
+      <!-- ASSIGNMENTS -->
+      <section id="assignments" class="page">
+        <h2>Device Assignments</h2>
+        <table id="assignment-table">
+          <thead>
+            <tr>
+              <th>Device</th>
+              <th>Employee</th>
+              <th>Assigned</th>
+              <th>Actions</th>
+            </tr>
+          </thead>
+          <tbody id="assignment-tbody"></tbody>
+        </table>
+      </section>
+
+      <!-- ADD DEVICE FORM -->
+      <section id="add-device" class="page form-page">
+        <h2>Add New Device</h2>
+        <form id="device-form">
+          <div class="form-row">
+            <label>Asset Tag / Serial *</label>
+            <input type="text" id="asset-tag" required/>
+          </div>
+          <div class="form-row">
+            <label>Type *</label>
+            <select id="device-type" required>
+              <option value="">Select type</option>
+              <option>Laptop</option>
+              <option>Desktop</option>
+              <option>Monitor</option>
+              <option>Printer</option>
+              <option>Router</option>
+              <option>Server</option>
+              <option>Other</option>
+            </select>
+          </div>
+          <div class="form-row">
+            <label>Brand / Model</label>
+            <input type="text" id="model"/>
+          </div>
+          <div class="form-row">
+            <label>Purchase Date</label>
+            <input type="date" id="purchase-date"/>
+          </div>
+          <div class="form-row">
+            <label>Warranty Expiry</label>
+            <input type="date" id="warranty-expiry"/>
+          </div>
+          <div class="form-row">
+            <label>Status</label>
+            <select id="status">
+              <option value="Active">Active</option>
+              <option value="Repair">In Repair</option>
+              <option value="Retired">Retired</option>
+              <option value="Lost">Lost/Stolen</option>
+            </select>
+          </div>
+          <button type="submit" class="btn btn-primary">Save Device</button>
+        </form>
+      </section>
+
+      <!-- ADD EMPLOYEE FORM -->
+      <section id="add-employee" class="page form-page">
+        <h2>Add New Employee</h2>
+        <form id="employee-form">
+          <div class="form-row">
+            <label>Full Name *</label>
+            <input type="text" id="emp-name" required/>
+          </div>
+          <div class="form-row">
+            <label>Employee ID / Number *</label>
+            <input type="text" id="emp-id" required/>
+          </div>
+          <div class="form-row">
+            <label>Department</label>
+            <input type="text" id="emp-dept"/>
+          </div>
+          <div class="form-row">
+            <label>Position / Role</label>
+            <input type="text" id="emp-role"/>
+          </div>
+          <div class="form-row">
+            <label>Email</label>
+            <input type="email" id="emp-email"/>
+          </div>
+          <button type="submit" class="btn btn-primary">Save Employee</button>
+        </form>
+      </section>
+
+    </main>
+
+  </div>
+
+  <footer class="footer">
+    <p>&copy; 2026 Build with <a href="github.com/WanadeBotman" target="_blank">sharkcxode</a>. All rights reserved.</p>
+
+  </footer>
+
+  <script src="script.js"></script>
+</body>
+</html>
