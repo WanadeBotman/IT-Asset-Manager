@@ -463,3 +463,27 @@ th {
 }
 
 
+
+/* Dashboard warranty alerts */
+#alert-list {
+  display: grid;
+  gap: 0.6rem;
+  margin-top: 1rem;
+}
+.alert-item {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 1rem;
+  padding: 0.9rem 1.1rem;
+  background: white;
+  border-radius: 8px;
+  border-left: 4px solid #cbd5e0;
+  box-shadow: 0 1px 3px rgba(0,0,0,0.08);
+  color: #4a5568;
+}
+.alert-item span { font-size: 0.9rem; white-space: nowrap; }
+.alert-item.warning { border-left-color: #d69e2e; }
+.alert-item.warning span { color: #b7791f; }
+.alert-item.danger { border-left-color: #e53e3e; }
+.alert-item.danger span { color: #c53030; }

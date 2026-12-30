@@ -12,6 +12,63 @@ let devices    = JSON.parse(localStorage.getItem(STORAGE_KEYS.DEVICES))    || []
 let employees  = JSON.parse(localStorage.getItem(STORAGE_KEYS.EMPLOYEES))  || [];
 let assignments= JSON.parse(localStorage.getItem(STORAGE_KEYS.ASSIGNMENTS))|| [];
 
+// ─── Sample data ─────────────────────────────────
+// Loaded once, on a first visit, so the app has something to show.
+// Dates are relative to today, so some warranties are always close to expiring.
+function seedSampleData() {
+  const day = n => {
+    const d = new Date();
+    d.setDate(d.getDate() + n);
+    return d.toISOString().slice(0, 10);
+  };
+
+  employees = [
+    { id: 1, name: 'Thandeka Mokoena', employeeId: 'EMP-1001', department: 'Finance',     role: 'Accountant',        email: 'thandeka.m@example.com' },
+    { id: 2, name: 'Pieter van Wyk',   employeeId: 'EMP-1002', department: 'IT',          role: 'Systems Engineer',  email: 'pieter.vw@example.com' },
+    { id: 3, name: 'Lerato Dlamini',   employeeId: 'EMP-1003', department: 'Sales',       role: 'Account Manager',   email: 'lerato.d@example.com' },
+    { id: 4, name: 'Sipho Ndlovu',     employeeId: 'EMP-1004', department: 'Operations',  role: 'Operations Lead',   email: 'sipho.n@example.com' },
+    { id: 5, name: 'Aisha Patel',      employeeId: 'EMP-1005', department: 'Marketing',   role: 'Designer',          email: 'aisha.p@example.com' },
+    { id: 6, name: 'Johan Botha',      employeeId: 'EMP-1006', department: 'IT',          role: 'Support Technician',email: 'johan.b@example.com' }
+  ];
+
+  devices = [
+    { id: 1,  assetTag: 'LT-0142', type: 'Laptop',  model: 'Dell Latitude 5440',     purchaseDate: day(-410), warrantyExpiry: day(320), status: 'Active',  assignedTo: 1 },
+    { id: 2,  assetTag: 'LT-0157', type: 'Laptop',  model: 'Lenovo ThinkPad T14',    purchaseDate: day(-1080), warrantyExpiry: day(12), status: 'Active',  assignedTo: 3 },
+    { id: 3,  assetTag: 'LT-0163', type: 'Laptop',  model: 'MacBook Air M2',         purchaseDate: day(-230), warrantyExpiry: day(500), status: 'Active',  assignedTo: 5 },
+    { id: 4,  assetTag: 'LT-0171', type: 'Laptop',  model: 'HP EliteBook 840',       purchaseDate: day(-1140), warrantyExpiry: day(-45), status: 'Repair', assignedTo: null },
+    { id: 5,  assetTag: 'DT-0038', type: 'Desktop', model: 'HP ProDesk 400 G9',      purchaseDate: day(-700), warrantyExpiry: day(25), status: 'Active',  assignedTo: 4 },
+    { id: 6,  assetTag: 'DT-0041', type: 'Desktop', model: 'Dell OptiPlex 7010',     purchaseDate: day(-150), warrantyExpiry: day(950), status: 'Active',  assignedTo: 2 },
+    { id: 7,  assetTag: 'MN-0210', type: 'Monitor', model: 'Dell P2423D 24"',        purchaseDate: day(-400), warrantyExpiry: day(680), status: 'Active',  assignedTo: 1 },
+    { id: 8,  assetTag: 'MN-0214', type: 'Monitor', model: 'LG 27UP850 27"',         purchaseDate: day(-90),  warrantyExpiry: day(1000), status: 'Active', assignedTo: 5 },
+    { id: 9,  assetTag: 'PR-0007', type: 'Printer', model: 'HP LaserJet Pro M404',   purchaseDate: day(-1200), warrantyExpiry: day(-130), status: 'Active', assignedTo: null },
+    { id: 10, assetTag: 'RT-0003', type: 'Router',  model: 'MikroTik hEX S',         purchaseDate: day(-500), warrantyExpiry: day(6), status: 'Active',  assignedTo: null },
+    { id: 11, assetTag: 'SV-0002', type: 'Server',  model: 'Dell PowerEdge R250',    purchaseDate: day(-600), warrantyExpiry: day(480), status: 'Active',  assignedTo: null },
+    { id: 12, assetTag: 'LT-0098', type: 'Laptop',  model: 'Lenovo IdeaPad 5',       purchaseDate: day(-1600), warrantyExpiry: day(-500), status: 'Retired', assignedTo: null }
+  ];
+
+  const ago = n => {
+    const d = new Date();
+    d.setDate(d.getDate() - n);
+    return d.toISOString();
+  };
+  assignments = [
+    { deviceId: 1, employeeId: 1, assignedAt: ago(400) },
+    { deviceId: 7, employeeId: 1, assignedAt: ago(390) },
+    { deviceId: 2, employeeId: 3, assignedAt: ago(300) },
+    { deviceId: 3, employeeId: 5, assignedAt: ago(220) },
+    { deviceId: 8, employeeId: 5, assignedAt: ago(85) },
+    { deviceId: 5, employeeId: 4, assignedAt: ago(640) },
+    { deviceId: 6, employeeId: 2, assignedAt: ago(140) }
+  ];
+
+  localStorage.setItem('assetflow_seeded', '1');
+  save();
+}
+
+if (!localStorage.getItem('assetflow_seeded') && !devices.length && !employees.length && !assignments.length) {
+  seedSampleData();
+}
+
 // ─── Helpers ─────────────────────────────────────
 function save() {
   localStorage.setItem(STORAGE_KEYS.DEVICES,     JSON.stringify(devices));
@@ -194,6 +251,26 @@ function renderDashboard() {
     if (!d.warrantyExpiry) return false;
     return new Date(d.warrantyExpiry) < today;
   }).length;
+
+  // Warranty alerts: expired first, then those running out soonest
+  const alerts = devices
+    .filter(d => d.warrantyExpiry && new Date(d.warrantyExpiry) <= soon)
+    .sort((a, b) => new Date(a.warrantyExpiry) - new Date(b.warrantyExpiry));
+  const list = document.getElementById('alert-list');
+  list.innerHTML = '';
+  if (alerts.length === 0) {
+    list.innerHTML = '<div class="alert-item">No warranties expire in the next 30 days</div>';
+  }
+  alerts.forEach(dev => {
+    const days = daysUntil(dev.warrantyExpiry);
+    const item = document.createElement('div');
+    item.className = `alert-item ${days <= 0 ? 'danger' : 'warning'}`;
+    item.innerHTML = `
+      <div><strong>${dev.assetTag}</strong> · ${dev.type}${dev.model ? ' · ' + dev.model : ''}</div>
+      <span>${days <= 0 ? `Expired ${Math.abs(days)} days ago` : `Expires in ${days} days`}</span>
+    `;
+    list.appendChild(item);
+  });
 
   document.getElementById('stat-expiring').textContent = expiring;
   document.getElementById('stat-expired').textContent  = expired;
