@@ -1,62 +1,60 @@
-# AssetFlow – IT Asset & Device Management
+# AssetFlow
 
-<img width="1902" height="887" alt="IT-Asset-Manager" src="https://github.com/user-attachments/assets/40ff2927-0f61-462e-9189-dded4429c834" />
+AssetFlow is an IT asset tracker for a small office. It records the company's devices, who each one is assigned to and when each warranty runs out, so nothing expires unnoticed.
 
+It runs entirely in the browser with plain HTML, CSS and JavaScript. There is no server, no build step and no sign-up.
 
-**AssetFlow** is a comprehensive, client-side IT Asset Management (ITAM) system designed to help organizations track hardware inventory, employee assignments, and warranty lifecycles in real-time. Built as a responsive Single Page Application (SPA), it provides a centralized dashboard to monitor the health and distribution of technical infrastructure.
+**Live demo:** [wanadebotman.github.io/IT-Asset-Manager](https://wanadebotman.github.io/IT-Asset-Manager/)
 
----
+![AssetFlow dashboard with summary cards, the warranty timeline and warranty alerts](docs/dashboard.jpg)
 
-## 🚀 Live Demo
-> **Check out the live application here:** [Live Demo Link](https://wanadebotman.github.io/IT-Asset-Manager/)
+## Features
 
----
+- **Dashboard.** Four summary cards: total devices, assigned devices, warranties ending in the next 30 days and expired warranties. Below them are a warranty alerts list, a count of devices by type and a bar showing devices by status.
+- **Warranty timeline.** One row per device type. Each asset tag sits on the date its warranty ends over the next 12 months, with expired devices on the left and later ones on the right. Hover a tag for its details, or click it to open the device.
+- **Devices.** A searchable table that can be filtered by status (Active, In repair, Retired, Lost). Each row shows the warranty end date, the days left and who has the device.
+- **Employees.** Cards with each person's details and the asset tags assigned to them.
+- **Assignments.** Pick an employee from a list to assign a device. The assignments page lists every link with its date, newest first.
+- **Forms.** Adding a device or an employee uses custom drop-down menus and a calendar date picker. The forms check for missing fields, duplicate asset tags or employee numbers, and a warranty that ends before the purchase date.
+- **Alerts bell.** Shows every warranty that has expired or ends within 30 days. Click one to jump to that device.
+- **Works on phones.** The sidebar becomes a slide-out menu, tables turn into compact cards and the timeline scrolls sideways.
 
-## 🛠️ How It Works
+<p>
+  <img src="docs/devices.jpg" alt="Devices table with asset tags, status, warranty and assigned employee" width="68%" />
+  <img src="docs/phone.jpg" alt="AssetFlow dashboard on a phone" width="28%" />
+</p>
 
-The application operates as a standalone frontend system, utilizing modern JavaScript to handle data lifecycle management without a server.
+## How it works
 
-### **1. Data Persistence (LocalStorage)**
-AssetFlow uses the `localStorage` API to store three primary data arrays: `devices`, `employees`, and `assignments`. This ensures that even after a browser refresh, your inventory remains intact.
-* **Save Mechanism:** The `save()` function stringifies JavaScript objects into JSON and updates the local storage keys whenever a change occurs.
+- **Storage.** Devices, employees and assignments are kept in the browser's `localStorage`, so they survive a refresh but stay on that one browser. On your first visit, AssetFlow loads sample data with dates relative to today, so some warranties are always close to running out.
+- **Warranty status.** `daysUntil()` counts the days between today and a device's warranty end date. A negative number means the warranty has expired, and 0 to 30 means it ends soon. The dashboard, the timeline, the alerts and the devices table all use this one rule.
+- **Pages.** Each section is a `<section>` that is shown or hidden by `showPage()`. The address bar keeps the page name (for example `#devices`), so a refresh or a shared link opens the same page.
+- **Custom controls.** `controls.js` replaces the browser's own drop-downs and date fields with styled menus and a calendar. The original `<select>` and `<input>` elements still hold the values, so the forms work the same way and the controls can be used with the keyboard.
 
-### **2. Dynamic UI Rendering**
-The app uses a Single Page Application (SPA) architecture where navigation links trigger the `showPage(pageId)` function. This toggles CSS classes to display the relevant section while hiding others, providing a fluid user experience without page reloads.
+## Run it locally
 
-### **3. Smart Warranty Notification Logic**
-The system includes a proactive alert engine:
-* **Calculation:** The `daysUntil(dateStr)` function calculates the difference between the current date and the stored `warrantyExpiry`.
-* **Categorization:** Items are flagged as "Danger" if expired or "Warning" if expiring within 30 days.
-* **Real-time Updates:** Alerts are automatically recalculated every time the dashboard is rendered.
+```bash
+git clone https://github.com/WanadeBotman/IT-Asset-Manager.git
+cd IT-Asset-Manager
+python3 -m http.server 8000
+```
 
----
+Then open http://localhost:8000. You can also open `index.html` straight from the folder.
 
-## ✨ Features
+To start again with fresh sample data, clear the site's storage in your browser's developer tools.
 
-* **Executive Dashboard:** View total inventory, assigned assets, and critical warranty alerts at a glance.
-* **Inventory Management:** Track asset tags, device types, purchase dates, and status (Active, Repair, Retired, Lost).
-* **Employee Directory:** Maintain staff profiles and departments to link hardware to the correct personnel.
-* **Smart Assignment System:** Link devices to Employee IDs with built-in functionality for unassigning and history tracking.
-* **Responsive Design:** Fully optimized for desktop and mobile with a custom hamburger menu for small screens.
+## Project structure
 
----
+| File | What it does |
+| --- | --- |
+| `index.html` | Page layout, icons, forms and dialogs |
+| `styles.css` | All styling, including the phone layout |
+| `script.js` | Data, sample data, rendering, the timeline and all actions |
+| `controls.js` | Custom drop-down menus and the date picker |
+| `docs/` | Screenshots for this README |
 
-## 📂 Project Structure
+## Built with
 
-* `index.html`: The core structure and SPA navigation layout.
-* `styles.css`: Modern styling with CSS Grid, Flexbox, and mobile-first media queries.
-* `script.js`: Core logic for data persistence, search filtering, and notification engines.
+HTML, CSS and vanilla JavaScript, with the IBM Plex Sans and IBM Plex Mono fonts from Google Fonts.
 
----
-
-## ⚙️ Installation
-
-1.  **Clone the repository**:
-    ```bash
-    git clone [https://github.com/WanadeBotman/AssetFlow.git](https://github.com/WanadeBotman/AssetFlow.git)
-    ```
-2.  **Launch**: Open `index.html` in any modern web browser.
-
----
-
-### Developed by [sharkcxode](https://github.com/WanadeBotman)
+Built by [WanadeBotman](https://github.com/WanadeBotman).
